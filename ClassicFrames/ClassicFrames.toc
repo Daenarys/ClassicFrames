@@ -4,6 +4,7 @@
 ## Notes: Restores the classic UI and Unit Frames
 ## Author: luckfore
 ## Version: 1.24
+## OptionalDeps: SexyMap
 embeds.xml
 skins\ApplySkin.lua
 skins\AddOnList.lua
