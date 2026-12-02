@@ -605,9 +605,13 @@ end
 -- Addon Compartment API
 --
 
-function lib:IsButtonCompartmentAvailable()
-	if AddonCompartmentFrame then
+if AddonCompartmentFrame then
+	function lib:IsButtonCompartmentAvailable()
 		return true
+	end
+else
+	function lib:IsButtonCompartmentAvailable()
+		return false
 	end
 end
 
