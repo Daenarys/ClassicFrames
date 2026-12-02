@@ -323,6 +323,7 @@ ApplyDropDown(RaidFinderQueueFrameSelectionDropdown)
 ApplyDropDown(LFGListEntryCreationGroupDropdown)
 ApplyDropDown(LFGListEntryCreationActivityDropdown)
 ApplyDropDown(LFGListEntryCreationPlayStyleDropdown)
+ApplyDropDown(LFGListFrame.EntryCreation.VoiceChat.Dropdown)
 ApplyFilterDropDown(LFGListFrame.SearchPanel.FilterButton)
 
 LFDQueueFrameTypeDropdown:SetWidth(195)
