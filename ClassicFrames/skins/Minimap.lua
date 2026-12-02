@@ -7,7 +7,7 @@ if (ldbi ~= nil) then
 	end
 end
 
-MinimapCluster.BorderTop:Hide()
+MinimapCluster.ZoneTextButton.BorderTop:Hide()
 
 MinimapCluster:SetSize(192, 192)
 
@@ -52,6 +52,11 @@ hooksecurefunc(MinimapCluster, "SetEditModeScale", function(self, scale)
 	self:SetScale(scale)
 end)
 
+hooksecurefunc(MinimapCluster, "SetHeaderUnderneath", function(self)
+	self.ZoneTextButton:ClearAllPoints()
+	self.ZoneTextButton:SetPoint("TOPRIGHT", MinimapBackdrop, "TOPRIGHT", -2, 23)
+end)
+
 hooksecurefunc(MinimapCluster, "SetRotateMinimap", function(self, rotateMinimap)
 	if (rotateMinimap) then
 		MinimapCompassTexture:Show()
@@ -89,13 +94,8 @@ MinimapCluster.Tracking.MiniMapTrackingIconOverlay:Hide()
 MinimapCluster.Tracking.Button:SetSize(32, 32)
 MinimapCluster.Tracking.Button:ClearAllPoints()
 MinimapCluster.Tracking.Button:SetPoint("TOPLEFT")
-MinimapCluster.Tracking.Button:GetNormalTexture():SetTexture(nil)
-MinimapCluster.Tracking.Button:GetNormalTexture():SetAlpha(0)
-MinimapCluster.Tracking.Button:GetNormalTexture():Hide()
-MinimapCluster.Tracking.Button:GetPushedTexture():SetTexture(nil)
-MinimapCluster.Tracking.Button:GetPushedTexture():SetAlpha(0)
-MinimapCluster.Tracking.Button:GetPushedTexture():Hide()
 MinimapCluster.Tracking.Button:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight", "ADD")
+MinimapCluster.Tracking.Button.StateTexture:SetAlpha(0)
 MinimapCluster.Tracking.Button:CreateTexture("MiniMapTrackingButtonBorder", "BORDER")
 MinimapCluster.Tracking.ButtonBorder = MiniMapTrackingButtonBorder
 MinimapCluster.Tracking.ButtonBorder:SetSize(54, 54)
@@ -494,9 +494,6 @@ end)
 MinimapZoneTextButton:SetScript("OnLeave", GameTooltip_Hide)
 
 MiniMapWorldMapButton = MinimapCluster.ZoneTextButton
-MiniMapWorldMapButton:SetSize(32, 32)
-MiniMapWorldMapButton:ClearAllPoints()
-MiniMapWorldMapButton:SetPoint("TOPRIGHT", MinimapBackdrop, "TOPRIGHT", -2, 23)
 MiniMapWorldMapButton:SetFrameStrata("LOW")
 MiniMapWorldMapButton:SetFrameLevel(4)
 MiniMapWorldMapButton:SetNormalTexture("Interface\\Minimap\\UI-Minimap-WorldMapSquare")
@@ -527,18 +524,19 @@ GameTimeFrame:SetNormalFontObject("GameFontBlack")
 GameTimeFrame:SetFontString(GameTimeFrame:CreateFontString(nil, "BACKGROUND", "GameFontBlack"))
 GameTimeFrame:GetFontString():ClearAllPoints()
 GameTimeFrame:GetFontString():SetPoint("CENTER", -1, -1)
+GameTimeFrame:SetNormalTexture("Interface\\Calendar\\UI-Calendar-Button")
+GameTimeFrame:GetNormalTexture():SetTexCoord(0, 0.390625, 0, 0.78125)
+GameTimeFrame:SetPushedTexture("Interface\\Calendar\\UI-Calendar-Button")
+GameTimeFrame:GetPushedTexture():SetTexCoord(0.5, 0.890625, 0, 0.78125)
+GameTimeFrame:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight", "ADD")
+GameTimeFrame.StateTexture:SetAlpha(0)
 
-hooksecurefunc("GameTimeFrame_SetDate", function()
-	GameTimeFrame:SetText(C_DateAndTime.GetCurrentCalendarTime().monthDay)
-	GameTimeFrame:SetNormalTexture("Interface\\Calendar\\UI-Calendar-Button")
-	GameTimeFrame:GetNormalTexture():SetTexCoord(0, 0.390625, 0, 0.78125)
-	GameTimeFrame:SetPushedTexture("Interface\\Calendar\\UI-Calendar-Button")
-	GameTimeFrame:GetPushedTexture():SetTexCoord(0.5, 0.890625, 0, 0.78125)
-	GameTimeFrame:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight", "ADD")
+hooksecurefunc(GameTimeFrame, "OnButtonStateChanged", function(self)
+	self:SetText(C_DateAndTime.GetCurrentCalendarTime().monthDay)
 end)
 
 Minimap:HookScript("OnEvent", function(self, event, ...)
-	if ( event == "PLAYER_ENTERING_WORLD" ) then
+	if event == "PLAYER_ENTERING_WORLD" then
 		TimeManagerClockButton:SetParent(self)
 		TimeManagerClockButton:SetSize(60, 28)
 		TimeManagerClockButton:ClearAllPoints()
@@ -587,6 +585,12 @@ Minimap:HookScript("OnEvent", function(self, event, ...)
 	end
 end)
 
+MinimapCluster:HookScript("OnEvent", function(self, event, ...)
+	if event == "PLAYER_ENTERING_WORLD" then
+		self.ZoneTextButton:SetSize(32, 32)
+	end
+end)
+
 --queuestatusbutton
 local function MinimapButton_OnMouseDown(self, button)
 	if ( self.isDown ) then
@@ -608,14 +612,9 @@ local function MinimapButton_OnMouseUp(self)
 	self.isDown = nil
 end
 
-hooksecurefunc(QueueStatusButton, "UpdatePosition", function(self)
-	self:SetParent(MinimapBackdrop)
-	self:SetScale(1)
-	self:SetSize(33, 33)
-	self:ClearAllPoints()
-	self:SetPoint("TOPLEFT", 22, -100)
-	self:SetFrameLevel(6)
-end)
+QueueStatusButton:SetParent(MinimapBackdrop)
+QueueStatusButton:SetSize(33, 33)
+QueueStatusButton:SetFrameLevel(6)
 
 if (QueueStatusButtonBorder == nil) then
 	QueueStatusButton:CreateTexture("QueueStatusButtonBorder")
@@ -624,6 +623,11 @@ if (QueueStatusButtonBorder == nil) then
 	QueueStatusButtonBorder:ClearAllPoints()
 	QueueStatusButtonBorder:SetPoint("TOPLEFT", 1, -1)
 end
+
+hooksecurefunc(QueueStatusButton, "UpdateDefaultAnchor", function(self)
+	self:ClearAllPoints()
+	self:SetPoint("TOPLEFT", 22, -100)
+end)
 
 local LFG_EYE_TEXTURES = { }
 LFG_EYE_TEXTURES["default"] = { file = "Interface\\LFGFrame\\LFG-Eye", width = 512, height = 256, frames = 29, iconSize = 64, delay = 0.1 }
@@ -684,11 +688,6 @@ QueueStatusButton:HookScript("OnMouseDown", MinimapButton_OnMouseDown)
 QueueStatusButton:HookScript("OnMouseUp", MinimapButton_OnMouseUp)
 
 --queuestatusframe
-hooksecurefunc(QueueStatusFrame, "UpdatePosition", function(self)
-	self:ClearAllPoints()
-	self:SetPoint("TOPRIGHT", QueueStatusButton, "TOPLEFT")
-end)
-
 hooksecurefunc(QueueStatusFrame, "Update", function(self)
 	local animateEye
 
