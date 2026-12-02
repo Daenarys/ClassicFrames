@@ -95,13 +95,6 @@ for i = 1, _G.NUM_CONTAINER_FRAMES do
 		_G['ContainerFrame'..i..'BackgroundBottom']:SetTexCoord(0, 1, 0.330078125, 0.349609375)
 		_G['ContainerFrame'..i..'BackgroundBottom']:SetPoint("TOP", _G['ContainerFrame'..i..'BackgroundMiddle1'], "BOTTOM")
 	end
-
-	hooksecurefunc(_G['ContainerFrame'..i], "UpdateItemLayout", function(self)
-		for i, itemButton in self:EnumerateValidItems() do
-			itemButton.Cooldown:SetHideCountdownNumbers(true)
-			itemButton.emptyBackgroundAtlas = nil
-		end
-	end)
 end
 
 hooksecurefunc("ContainerFrame_GenerateFrame", function(frame, size, id)
@@ -417,5 +410,13 @@ hooksecurefunc(ContainerFrame1, "UpdateCurrencyFrames", function(self)
 		self.MoneyFrame:ClearAllPoints()
 		self.MoneyFrame:SetPoint("BOTTOMLEFT", self, "BOTTOMLEFT", 2, 12)
 		self.MoneyFrame:SetPoint("BOTTOMRIGHT", self, "BOTTOMRIGHT", -2, 12)
+	end
+end)
+
+hooksecurefunc(ContainerFrameItemButtonMixin, "SyncAppearanceWithHasItem", function(self)
+	if self:HasItem() then
+		self.icon:SetAlpha(1)
+	else
+		self.icon:SetAlpha(0)
 	end
 end)
