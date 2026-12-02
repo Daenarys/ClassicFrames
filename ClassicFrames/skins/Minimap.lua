@@ -688,6 +688,11 @@ QueueStatusButton:HookScript("OnMouseDown", MinimapButton_OnMouseDown)
 QueueStatusButton:HookScript("OnMouseUp", MinimapButton_OnMouseUp)
 
 --queuestatusframe
+QueueStatusButton:HookScript("OnEnter", function(self)
+	QueueStatusFrame:ClearAllPoints()
+	QueueStatusFrame:SetPoint("TOPRIGHT", self, "TOPLEFT")
+end)
+
 hooksecurefunc(QueueStatusFrame, "Update", function(self)
 	local animateEye
 
