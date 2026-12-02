@@ -18,25 +18,23 @@ f:SetScript("OnEvent", function(self, event, name)
 		ApplyTitleBg(CollectionsJournal)
 		ApplyNineSlicePortrait(CollectionsJournal)
 
-		CollectionsJournalTab2:ClearAllPoints()
-		CollectionsJournalTab2:SetPoint("LEFT", CollectionsJournalTab1, "RIGHT", -16, 0)
-		CollectionsJournalTab3:ClearAllPoints()
-		CollectionsJournalTab3:SetPoint("LEFT", CollectionsJournalTab2, "RIGHT", -16, 0)
-		CollectionsJournalTab4:ClearAllPoints()
-		CollectionsJournalTab4:SetPoint("LEFT", CollectionsJournalTab3, "RIGHT", -16, 0)
-
-		hooksecurefunc("CollectionsJournal_CheckAndDisplayHeirloomsTab", function()
+		hooksecurefunc("CollectionsJournal_CheckAndDisplayTabs", function()
+			CollectionsJournalTab2:ClearAllPoints()
+			CollectionsJournalTab2:SetPoint("LEFT", CollectionsJournalTab1, "RIGHT", -16, 0)
+			CollectionsJournalTab3:ClearAllPoints()
+			CollectionsJournalTab3:SetPoint("LEFT", CollectionsJournalTab2, "RIGHT", -16, 0)
+			CollectionsJournalTab4:ClearAllPoints()
+			CollectionsJournalTab4:SetPoint("LEFT", CollectionsJournalTab3, "RIGHT", -16, 0)
 			CollectionsJournalTab5:ClearAllPoints()
 			if PlayerIsTimerunning() then
 				CollectionsJournalTab5:SetPoint("LEFT", CollectionsJournalTab3, "RIGHT", -16, 0)
 			else
 				CollectionsJournalTab5:SetPoint("LEFT", CollectionsJournalTab4, "RIGHT", -16, 0)
 			end
+			if CollectionsJournalTab6 then
+				CollectionsJournalTab6:Hide()
+			end
 		end)
-
-		if CollectionsJournalTab6 then
-			CollectionsJournalTab6:Hide()
-		end
 
 		for i = 1,5 do
 			ApplyBottomTab(_G['CollectionsJournalTab'..i])
