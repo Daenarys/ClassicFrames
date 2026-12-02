@@ -6,7 +6,7 @@ ApplyDialogHeader(GameMenuFrame.Header)
 GameMenuFrame.Header:SetWidth(139.3777)
 GameMenuFrame.Header.Text:SetFontObject("GameFontNormal")
 
-GameMenuFrame:HookScript("OnShow", function(self)
+hooksecurefunc(GameMenuFrame, "InitButtons", function(self)
 	self.topPadding = 33
 	self.leftPadding = 26
 	self.rightPadding = 26
