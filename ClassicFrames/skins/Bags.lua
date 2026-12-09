@@ -414,6 +414,8 @@ hooksecurefunc(ContainerFrame1, "UpdateCurrencyFrames", function(self)
 end)
 
 hooksecurefunc(ContainerFrameItemButtonMixin, "SyncAppearanceWithHasItem", function(self)
+	if ContainerFrameSettingsManager:IsUsingCombinedBags() then return end
+
 	if self:HasItem() then
 		self.icon:SetAlpha(1)
 	else
