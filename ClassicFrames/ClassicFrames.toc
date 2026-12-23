@@ -31,6 +31,7 @@ skins\LFG.lua
 skins\LossOfControl.lua
 skins\Macro.lua
 skins\Menu.lua
+skins\MenuBar.lua
 skins\Merchant.lua
 skins\ObjectiveTracker.lua
 skins\Professions.lua
