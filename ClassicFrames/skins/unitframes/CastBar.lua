@@ -1,4 +1,4 @@
-local function SkinTargetCastbar(frame)
+local function SkinCastbar(frame)
 	hooksecurefunc(frame, "HandleInterruptOrSpellFailed", function(self, _, event)
 		if self.Text then
 			if event == "UNIT_SPELLCAST_FAILED" then
@@ -10,9 +10,10 @@ local function SkinTargetCastbar(frame)
 	end)
 end
 
-SkinTargetCastbar(TargetFrame.spellbar)
-SkinTargetCastbar(FocusFrame.spellbar)
+SkinCastbar(PlayerCastingBarFrame)
+SkinCastbar(TargetFrame.spellbar)
+SkinCastbar(FocusFrame.spellbar)
 
 for _, frame in _G.pairs(_G.BossTargetFrameContainer.BossTargetFrames) do
-	SkinTargetCastbar(frame.spellbar)
+	SkinCastbar(frame.spellbar)
 end
