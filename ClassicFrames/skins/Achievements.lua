@@ -20,7 +20,7 @@ f:SetScript("OnEvent", function(self, event, name)
 		AchievementFrameStats:SetPoint("BOTTOM", AchievementFrameCategories, "BOTTOM")
 
 		AchievementFrameSummary:ClearAllPoints()
-		AchievementFrameSummary:SetPoint("TOPLEFT", AchievementFrameCategories, "TOPRIGHT", 22, 1)
+		AchievementFrameSummary:SetPoint("TOPLEFT", AchievementFrameCategories, "TOPRIGHT", 22, 0)
 		AchievementFrameSummary:SetPoint("BOTTOM", AchievementFrameCategories, "BOTTOM")
 
 		AchievementFrameSummaryCategories:ClearAllPoints()
