@@ -1,167 +1,179 @@
+-- Dropdowns listed here get the dialog border, everything else gets the tooltip border.
+-- Frames are looked up when a menu opens, so frames from addons that load later still match.
+local DIALOG_OWNERS = {
+	"AddonList.Dropdown",
+	"AuctionHouseFrame.CommoditiesSellFrame.Duration.Dropdown",
+	"AuctionHouseFrame.ItemSellFrame.Duration.Dropdown",
+	"BankPanel.TabSettingsMenu.BorderBox.IconTypeDropdown",
+	"BankPanel.TabSettingsMenu.DepositSettingsMenu.ExpansionFilterDropdown",
+	"CalendarCreateEventFrame.AMPMDropdown",
+	"CalendarCreateEventFrame.EventTypeDropdown",
+	"CalendarCreateEventFrame.HourDropdown",
+	"CalendarCreateEventFrame.MinuteDropdown",
+	"ClubFinderCommunityAndGuildFinderFrame.OptionsList.ClubFilterDropdown",
+	"ClubFinderCommunityAndGuildFinderFrame.OptionsList.SortByDropdown",
+	"ClubFinderGuildFinderFrame.OptionsList.ClubFilterDropdown",
+	"ClubFinderGuildFinderFrame.OptionsList.ClubSizeDropdown",
+	"CommunitiesFrame.GuildMemberListDropdown",
+	"CommunitiesFrame.StreamDropdown",
+	"CompactRaidFrameManagerDisplayFrameModeControlDropdown",
+	"CompactRaidFrameManagerDisplayFrameRestrictPingsDropdown",
+	"CooldownViewerSettings.LayoutDropdown",
+	"CurrencyTransferMenu.Content.SourceSelector.Dropdown",
+	"DelvesCompanionAbilityListFrame.DelvesCompanionRoleDropdown",
+	"DelvesDifficultyPickerFrame.Dropdown",
+	"DressUpFrameCustomSetDropdown",
+	"EditModeManagerFrame.LayoutDropdown",
+	"EncounterJournalInstanceSelect.ExpansionDropdown",
+	"FriendsFrameStatusDropdown",
+	"GearManagerPopupFrame.BorderBox.IconTypeDropdown",
+	"GroupLootHistoryFrame.EncounterDropdown",
+	"HeirloomsJournal.ClassDropdown",
+	"HonorFrameTypeDropdown",
+	"HousingDashboardFrame.HouseInfoContent.HouseDropdown",
+	"ItemUpgradeFrame.ItemInfo.Dropdown",
+	"LFDQueueFrameTypeDropdown",
+	"LFGListEntryCreationActivityDropdown",
+	"LFGListEntryCreationGroupDropdown",
+	"LFGListEntryCreationPlayStyleDropdown",
+	"LFGListFrame.EntryCreation.VoiceChat.Dropdown",
+	"MacroPopupFrame.BorderBox.IconTypeDropdown",
+	"MerchantFrame.FilterDropdown",
+	"PlayerSpellsFrame.TalentsFrame.LoadSystem.Dropdown",
+	"RaidFinderQueueFrameSelectionDropdown",
+	"ReportFrame.ReportingMajorCategoryDropdown",
+	"TimeManagerAlarmTimeFrame.AMPMDropdown",
+	"TimeManagerAlarmTimeFrame.HourDropdown",
+	"TimeManagerAlarmTimeFrame.MinuteDropdown",
+	"TrainingGroundsFrameTypeDropdown",
+	"TransmogFrame.OutfitPopup.BorderBox.IconTypeDropdown",
+	"TransmogFrame.WardrobeCollection.TabContent.ItemsFrame.WeaponDropdown",
+	"TransmogFrame.WardrobeCollection.TabContent.ItemsFrame.WeaponSheatheDropdown",
+	"WardrobeCollectionFrame.ItemsCollectionFrame.WeaponDropdown",
+	"WhoFrameDropdown",
+	"WorldMapFrame.overlayFrames.1",
+}
+
+-- Split the paths once at load, so opening a menu allocates nothing for the lookup.
+for i, path in ipairs(DIALOG_OWNERS) do
+	local keys = {}
+	for key in path:gmatch("[^.]+") do
+		keys[#keys + 1] = tonumber(key) or key
+	end
+	DIALOG_OWNERS[i] = keys
+end
+
+local function Resolve(keys)
+	local object = _G
+	for i = 1, #keys do
+		object = object[keys[i]]
+		if not object then return end
+	end
+	return object
+end
+
 local function IsDialogMenu(owner)
 	if not owner then return false end
 
+	-- Pooled dropdowns have no fixed path.
 	if EditModeSystemSettingsDialog then
 		for _, frame in next, { EditModeSystemSettingsDialog.Settings:GetChildren() } do
-			if frame.Dropdown == owner then
-				return true
-			end
+			if frame.Dropdown == owner then return true end
 		end
 	end
 
-	if TransmogFrame and TransmogFrame.WardrobeCollection.TabContent.SituationsFrame.SituationFramePool then
-		for situationFrame in TransmogFrame.WardrobeCollection.TabContent.SituationsFrame.SituationFramePool:EnumerateActive() do
-			if situationFrame.Dropdown == owner then
-				return true
-			end
+	local situations = TransmogFrame and TransmogFrame.WardrobeCollection.TabContent.SituationsFrame
+	if situations and situations.SituationFramePool then
+		for frame in situations.SituationFramePool:EnumerateActive() do
+			if frame.Dropdown == owner then return true end
 		end
 	end
 
-	return (owner == LFDQueueFrameTypeDropdown)
-		or (owner == RaidFinderQueueFrameSelectionDropdown)
-		or (owner == LFGListEntryCreationGroupDropdown)
-		or (owner == LFGListEntryCreationActivityDropdown)
-		or (owner == LFGListEntryCreationPlayStyleDropdown)
-		or (owner == HonorFrameTypeDropdown)
-		or (owner == TrainingGroundsFrameTypeDropdown)
-		or (owner == FriendsFrameStatusDropdown)
-		or (owner == WhoFrameDropdown)
-		or (owner == DressUpFrameCustomSetDropdown)
-		or (owner == CompactRaidFrameManagerDisplayFrameModeControlDropdown)
-		or (owner == CompactRaidFrameManagerDisplayFrameRestrictPingsDropdown)
-		or (owner == AddonList.Dropdown)
-		or (owner == BankPanel.TabSettingsMenu.BorderBox.IconTypeDropdown)
-		or (owner == BankPanel.TabSettingsMenu.DepositSettingsMenu.ExpansionFilterDropdown)
-		or (owner == ClubFinderGuildFinderFrame.OptionsList.ClubFilterDropdown)
-		or (owner == ClubFinderGuildFinderFrame.OptionsList.ClubSizeDropdown)
-		or (owner == ClubFinderCommunityAndGuildFinderFrame.OptionsList.ClubFilterDropdown)
-		or (owner == ClubFinderCommunityAndGuildFinderFrame.OptionsList.SortByDropdown)
-		or (owner == CommunitiesFrame.GuildMemberListDropdown)
-		or (owner == CommunitiesFrame.StreamDropdown)
-		or (owner == CooldownViewerSettings.LayoutDropdown)
-		or (owner == CurrencyTransferMenu.Content.SourceSelector.Dropdown)
-		or (owner == DelvesCompanionAbilityListFrame.DelvesCompanionRoleDropdown)
-		or (owner == EditModeManagerFrame.LayoutDropdown)
-		or (owner == GearManagerPopupFrame.BorderBox.IconTypeDropdown)
-		or (owner == GroupLootHistoryFrame.EncounterDropdown)
-		or (owner == LFGListFrame.EntryCreation.VoiceChat.Dropdown)
-		or (owner == MerchantFrame.FilterDropdown)
-		or (owner == ReportFrame.ReportingMajorCategoryDropdown)
-		or (owner == TimeManagerAlarmTimeFrame.HourDropdown)
-		or (owner == TimeManagerAlarmTimeFrame.MinuteDropdown)
-		or (owner == TimeManagerAlarmTimeFrame.AMPMDropdown)
-		or (owner == WorldMapFrame.overlayFrames[1])
-		or (AuctionHouseFrame and owner == AuctionHouseFrame.CommoditiesSellFrame.Duration.Dropdown)
-		or (AuctionHouseFrame and owner == AuctionHouseFrame.ItemSellFrame.Duration.Dropdown)
-		or (CalendarCreateEventFrame and owner == CalendarCreateEventFrame.EventTypeDropdown)
-		or (CalendarCreateEventFrame and owner == CalendarCreateEventFrame.HourDropdown)
-		or (CalendarCreateEventFrame and owner == CalendarCreateEventFrame.MinuteDropdown)
-		or (CalendarCreateEventFrame and owner == CalendarCreateEventFrame.AMPMDropdown)
-		or (DelvesDifficultyPickerFrame and owner == DelvesDifficultyPickerFrame.Dropdown)
-		or (EncounterJournal and owner == EncounterJournalInstanceSelect.ExpansionDropdown)
-		or (HeirloomsJournal and owner == HeirloomsJournal.ClassDropdown)
-		or (HousingDashboardFrame and owner == HousingDashboardFrame.HouseInfoContent.HouseDropdown)
-		or (ItemUpgradeFrame and owner == ItemUpgradeFrame.ItemInfo.Dropdown)
-		or (MacroPopupFrame and owner == MacroPopupFrame.BorderBox.IconTypeDropdown)
-		or (PlayerSpellsFrame and owner == PlayerSpellsFrame.TalentsFrame.LoadSystem.Dropdown)
-		or (TransmogFrame and owner == TransmogFrame.OutfitPopup.BorderBox.IconTypeDropdown)
-		or (TransmogFrame and owner == TransmogFrame.WardrobeCollection.TabContent.ItemsFrame.WeaponDropdown)
-		or (TransmogFrame and owner == TransmogFrame.WardrobeCollection.TabContent.ItemsFrame.WeaponSheatheDropdown)
-		or (WardrobeCollectionFrame and owner == WardrobeCollectionFrame.ItemsCollectionFrame.WeaponDropdown)
+	for _, keys in ipairs(DIALOG_OWNERS) do
+		if Resolve(keys) == owner then return true end
+	end
+
+	return false
 end
 
-local DialogSkin = CreateFrame("Frame", nil, UIParent, "DialogBorderDarkTemplate")
-DialogSkin:Hide()
+-- skins caches one border per pooled menu frame, so every open submenu level keeps its own.
+local DIALOG = { template = "DialogBorderDarkTemplate", left = -8, top = 5, right = 8, bottom = 2, skins = {} }
+local TOOLTIP = { template = "TooltipBackdropTemplate", left = -3, top = -1, right = 3, bottom = 7, skins = {} }
 
-local SubDialogSkin = CreateFrame("Frame", nil, UIParent, "DialogBorderDarkTemplate")
-SubDialogSkin:Hide()
+local function GetSkin(menu, style)
+	local skin = style.skins[menu]
+	if not skin then
+		skin = CreateFrame("Frame", nil, menu, style.template)
+		skin:SetPoint("TOPLEFT", menu, "TOPLEFT", style.left, style.top)
+		skin:SetPoint("BOTTOMRIGHT", menu, "BOTTOMRIGHT", style.right, style.bottom)
+		skin:SetUsingParentLevel(true)
+		-- Menu frames are recycled. Stay hidden after this menu closes.
+		skin:HookScript("OnHide", skin.Hide)
+		style.skins[menu] = skin
+	end
+	return skin
+end
 
-local TooltipSkin = CreateFrame("Frame", nil, UIParent, "TooltipBackdropTemplate")
-TooltipSkin:Hide()
+-- Returns false for menus using the "c" style, which keep their own art.
+local function SkinFrame(menu, style)
+	for _, region in ipairs({ menu:GetRegions() }) do
+		if region:IsObjectType("Texture") then
+			local atlas = region:GetAtlas()
+			if atlas == "common-dropdown-c-bg" then
+				return false
+			elseif atlas == "common-dropdown-bg" then
+				region:SetAlpha(0)
+			end
+		end
+	end
 
-local SubTooltipSkin = CreateFrame("Frame", nil, UIParent, "TooltipBackdropTemplate")
-SubTooltipSkin:Hide()
+	GetSkin(menu, style):Show()
+	return true
+end
+
+-- One submenu callback per style, instead of a new closure on every open.
+for _, style in ipairs({ DIALOG, TOOLTIP }) do
+	style.onSubmenu = function(submenu)
+		SkinFrame(submenu, style)
+	end
+end
 
 local function SkinMenu(manager, owner, menuDescription)
 	local menu = manager:GetOpenMenu()
 	if not menu then return end
 
-	for _, region in ipairs({menu:GetRegions()}) do
-		if region:IsObjectType("Texture") and region:GetAtlas() == "common-dropdown-bg" then
-			region:SetAlpha(0)
-		elseif region:IsObjectType("Texture") and region:GetAtlas() == "common-dropdown-c-bg" then
-			DialogSkin:Hide()
-			TooltipSkin:Hide()
-			return
-		end
-	end
+	local style = IsDialogMenu(owner) and DIALOG or TOOLTIP
+	if not SkinFrame(menu, style) then return end
 
-	if IsDialogMenu(owner) then
-		TooltipSkin:Hide()
-		DialogSkin:SetParent(menu)
-		DialogSkin:ClearAllPoints()
-		DialogSkin:SetPoint("TOPLEFT", menu, "TOPLEFT", -8, 5)
-		DialogSkin:SetPoint("BOTTOMRIGHT", menu, "BOTTOMRIGHT", 8, 2)
-		DialogSkin:SetFrameLevel(menu:GetFrameLevel())
-		DialogSkin:Show()
-	else
-		DialogSkin:Hide()
-		TooltipSkin:SetParent(menu)
-		TooltipSkin:ClearAllPoints()
-		TooltipSkin:SetPoint("TOPLEFT", menu, "TOPLEFT", -3, -1)
-		TooltipSkin:SetPoint("BOTTOMRIGHT", menu, "BOTTOMRIGHT", 3, 7)
-		TooltipSkin:SetFrameLevel(menu:GetFrameLevel())
-		TooltipSkin:Show()
-	end
-
-	menuDescription:AddMenuAcquiredCallback(function(self)
-		for _, region in ipairs({self:GetRegions()}) do
-			if region:IsObjectType("Texture") and region:GetAtlas() == "common-dropdown-bg" then
-				region:SetAlpha(0)
-			end
-		end
-		if IsDialogMenu(owner) then
-			SubTooltipSkin:Hide()
-			SubDialogSkin:SetParent(self)
-			SubDialogSkin:ClearAllPoints()
-			SubDialogSkin:SetPoint("TOPLEFT", self, "TOPLEFT", -8, 5)
-			SubDialogSkin:SetPoint("BOTTOMRIGHT", self, "BOTTOMRIGHT", 8, 2)
-			SubDialogSkin:SetFrameLevel(self:GetFrameLevel())
-			SubDialogSkin:Show()
-		else
-			SubDialogSkin:Hide()
-			SubTooltipSkin:SetParent(self)
-			SubTooltipSkin:ClearAllPoints()
-			SubTooltipSkin:SetPoint("TOPLEFT", self, "TOPLEFT", -3, -1)
-			SubTooltipSkin:SetPoint("BOTTOMRIGHT", self, "BOTTOMRIGHT", 3, 7)
-			SubTooltipSkin:SetFrameLevel(self:GetFrameLevel())
-			SubTooltipSkin:Show()
-		end
-	end)
+	-- The root menu already exists, so this only runs for submenus.
+	menuDescription:AddMenuAcquiredCallback(style.onSubmenu)
 end
 
-local manager = _G.Menu.GetManager()
+local manager = Menu.GetManager()
 if manager then
 	hooksecurefunc(manager, "OpenMenu", SkinMenu)
 	hooksecurefunc(manager, "OpenContextMenu", SkinMenu)
 end
 
-local ATLAS_MAP = {
-	["common-dropdown-ticksquare"]             = {0.5,1,0,0.5},
-	["common-dropdown-icon-checkmark-yellow"]  = {0,0.5,0,0.5},
-	["common-dropdown-tickradial"]             = {0.5,1, 0.5,1},
-	["common-dropdown-icon-radialtick-yellow"] = {0,0.5,0.5,1},
+local CHECK_COORDS = {
+	["common-dropdown-ticksquare"]             = { 0.5, 1, 0, 0.5 },
+	["common-dropdown-icon-checkmark-yellow"]  = { 0, 0.5, 0, 0.5 },
+	["common-dropdown-tickradial"]             = { 0.5, 1, 0.5, 1 },
+	["common-dropdown-icon-radialtick-yellow"] = { 0, 0.5, 0.5, 1 },
 }
 
-hooksecurefunc(CompositorMixin, "AttachFontString", function(parent)
-	if not parent.attachments then return end
+-- The hook receives the compositor, and the new font string is its last attachment.
+hooksecurefunc(CompositorMixin, "AttachFontString", function(compositor)
+	local attachments = compositor.attachments
+	if not attachments then return end
 
-	for _, widget in ipairs(parent.attachments) do
-		local widgetType = widget:GetObjectType()
-		if widgetType == "FontString" then
-			widget:SetFontObject(GameFontHighlightSmallLeft)
-		elseif widgetType == "Texture" then
-			local coords = ATLAS_MAP[widget:GetAtlas()]
+	-- Only the new one, so fonts already set on earlier strings are left alone.
+	attachments[#attachments]:SetFontObject(GameFontHighlightSmallLeft)
+
+	-- Check and radio textures are attached before their label.
+	for _, widget in ipairs(attachments) do
+		if widget:GetObjectType() == "Texture" then
+			local coords = CHECK_COORDS[widget:GetAtlas()]
 			if coords then
 				widget:SetSize(16, 16)
 				widget:SetTexture([[Interface\Common\UI-DropDownRadioChecks]])
