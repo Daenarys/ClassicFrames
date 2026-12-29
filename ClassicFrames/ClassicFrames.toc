@@ -7,6 +7,7 @@
 skins\ApplySkin.lua
 skins\Achievements.lua
 skins\AddOnList.lua
+skins\Alerts.lua
 skins\AuctionHouse.lua
 skins\BagsBar.lua
 skins\Bank.lua
