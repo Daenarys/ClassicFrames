@@ -164,3 +164,14 @@ hooksecurefunc(ScenarioObjectiveTracker.StageBlock, "UpdateStageBlock", function
 		end
 	end
 end)
+
+hooksecurefunc(RightManagedFrameContainer, "Layout", function()
+	local tracker = ObjectiveTrackerFrame
+	if tracker:GetParent() ~= RightManagedFrameContainer then return end
+	if tracker:IsProtected() and InCombatLockdown() then return end
+
+	local point, relativeTo, relativePoint, x, y = tracker:GetPoint(1)
+	if point then
+		tracker:SetPoint(point, relativeTo, relativePoint, x, y + 15)
+	end
+end)
